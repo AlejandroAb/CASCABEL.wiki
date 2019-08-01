@@ -337,35 +337,46 @@ Once that the pipeline is finished, you will have a structure very similar to th
 ├── metadata
 │   ├── bc_validation 
 │   │   └── <LIB_NAME>
-│   │       ├── sampleList_mergedBarcodes_NIOZ80.html
+│   │       └── sampleList_mergedBarcodes_NIOZ80.html   // barcode HTML report
 │   └── sampleList_mergedBarcodes_<LIB_NAME>.txt -> /path/to/original/bacode/file.tsv
 ├── runs
 │   └── <RUN_NAME>
 │       ├── <LIB_NAME>_data
-│       │   ├── barcodes
-│       │   ├── barcodes_unassigned
-│       │   ├── chimera
-│       │   ├── peared
-│       │   ├── report_f_blast.html
-│       │   ├── report_f_uclust.html
-│       │   ├── seqs_dist_hist.png
-│       │   ├── seqs_fw_rev_accepted.fna
-│       │   ├── seqs_fw_rev_filtered.fasta
-│       │   ├── splitLibs
-│       │   └── splitLibsRC
-│       ├── otu
-│       │   ├── blast
-│       │   ├── representative_seq_set.fasta
-│       │   ├── seqs_fw_rev_filtered_clusters.uc
-│       │   ├── seqs_fw_rev_filtered_otus.txt
-│       │   ├── taxa_blast
-│       │   ├── taxa_uclust
-│       │   └── uclust
-│       ├── report_all.benchmark
-│       ├── otu_report.html
-│       ├── report_all_uclust.html
-│       └── seqs_fw_rev_filtered.fasta
-└── samples
+│       │   ├── barcodes                          //directory with extracted barcodes
+│       │   ├── barcodes_unassigned               //directory with extracted barcodes (reverse complement unassigned reads)
+│       │   ├── chimera                           //directory with qiimeras
+│       │   ├── demultiplexed                     //directory with demultiplexed fastq files    
+│       │   ├── peared                     
+│       │   │  ├── seqs.assembled.fastq           // assembled reads
+│       │   │  └── qc                             //QC on assembled reads (barcodes/)
+│       │   ├── splitLibs                         //Split library based on FW barcodes (barcodes_unassigned/)
+│       │   ├── splitLibsRC                       //Split library based on Reverse complement barcodes.
+│       │   ├── seqs_fw_rev_accepted.fna          //Fasta file with demultiplexed reads (splitLibs+splitLibsRC)
+│       │   └── seqs_fw_rev_filtered.fasta        //Fasta file with demultiplexed reads after length filtering 
+│       ├── otu                                   //OTU analysis (ALL LIBRARIES)
+│       │   ├── representative_seq_set.fasta      //Fasta file with one rep. seq. per OTU
+│       │   └── taxonomy_<tool>                   //directory with the taxonomy assignation by <tool>: vsearch|blast|qiime
+│       │       ├── aligned                       //directory with the phylogenetics data 
+│       │       │   ├── filtered                  //aligment with the p_filtered singleton reads
+│       │       │   │   ├── representative_seq_set_noSingletons_aligned_pfiltered.fasta //Sequence alignment
+│       │       │   │   └── representative_seq_set_noSingletons_aligned_pfiltered.tre   //Phylogenetic tree
+│       │       │   └── representative_seq_set_noSingletons_aligned.fasta //alignment with the singleton reads (no filter) 
+│       │       ├── otuTable.biom                               //biom table 
+│       │       ├── otuTable_noSingletons.biom                  //biom table without singletons
+│       │       ├── otuTable_noSingletons.txt                   //biom table (txt format) without singletons
+│       │       ├── otuTable.txt                                //biom table (txt format)
+│       │       ├── representative_seq_set_noSingletons.fasta   //Fasta file with one rep. seq. per OTU without singletons
+│       │       ├── representative_seq_set_tax_<tool>.out        //Output file with the taxonomy assignation <tool>: vsearch|blast|qiime
+│       │       └── summary                                      //directory with OTU tables in biom and txt format summarized at different taxonomic levels.
+│       ├── otu_report_<tool>.html                              //OTU report for ALL Libraries by <tool>: vsearch|blast|qiime 
+│       ├── otu_report_<tool>.pdf                               //Same as previous in pdf format
+│       ├── report_<LIB_NAME>_<tool>.html                        //Individual report by <LIB_NAME>
+│       ├── report_<LIB_NAME>_<tool>.pdf                         //Same as previous in pdf format
+│       ├── report_vsearch.zip                                  //zip file with the html reports and all their resources - "portable report"
+│       ├── report_files                                        //directory with all the resources for the html reports
+│       │   └── krona_report.vsearch.html                       //KRONA report for ALL Libraries by Sample
+│       └── seqs_fw_rev_combined.fasta                          //All the concatenated filtered fasta files per library.
+└── samples                                                     //directory with library raw data and QC reports
     └── <LIB_NAME>
         ├── qc
         │   ├── fw_fastqc.html
