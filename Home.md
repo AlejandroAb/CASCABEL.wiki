@@ -41,12 +41,17 @@ After running the script, you should have a directory structure similar to the f
 ```javascript
  <PROJECT_NAME>
 ├── metadata
-│   └── sampleList_mergedBarcodes_<SAMPLE_NAME>.txt -> /path/to/barcode/file.tsv
+│   ├── sampleList_mergedBarcodes_<LIBRARY_NAME_A>.txt -> /path/to/barcode/file_A.tsv
+│   └── sampleList_mergedBarcodes_<LIBRARY_NAME_B>.txt -> /path/to/barcode/file_B.tsv
 └── samples
-    └── <SAMPLE_NAME>
+    ├── <LIBRARY_NAME_A>
+    │   └── rawdata
+    │       ├── fw.fastq -> /path/to/raw/data/fw_reads_A.fq
+    │       └── rv.fastq -> /path/ro/raw/data/rv_reads_A.fq
+    └── <LIBRARY_NAME_B>
         └── rawdata
-            ├── fw.fastq -> /path/to/raw/data/fw_reads.fq
-            └── rv.fastq -> /path/ro/raw/data/rv_reads.fq
+            ├── fw.fastq -> /path/to/raw/data/fw_reads_B.fq
+            └── rv.fastq -> /path/ro/raw/data/rv_reads_B.fq
 ```
 If your data is already demultiplexed and you want to run the pipeline for more than one pair of fastq files, you need to do a similar step, but instead of using the init_sample.sh you need to use the init_sample_dmx.sh script and provide the following fields:
 
@@ -90,7 +95,7 @@ PROJECT: "PROJECT_NAME"
 
 LIBRARY: ["NIOZ_XX"]
 ```
-In the case that you want to run the pipeline for multiple library analysis, make sure to make the correct match between the project name and the libraries used with the init_sample.sh script and the ones used in the configuration file.
+In the case that you want to run the pipeline for multiple library analysis, make sure to make the correct match between the project name and the libraries used with the *init_sample.sh* script (view: [section 2.2](../../wiki#22-initialize-structure-for-multiple-libraries)) and the ones used in the configuration file.
 
 If you are planning to run CASCABEL for a single library analysis, you can provide the complete path for the raw reads and the barcode metadata file directly on the configuration file (recommended), instead of using the init_sample.sh script:
 
