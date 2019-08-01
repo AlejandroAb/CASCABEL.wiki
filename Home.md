@@ -337,11 +337,11 @@ Once that the pipeline is finished, you will have a structure very similar to th
 ├── metadata
 │   ├── bc_validation 
 │   │   └── <LIB_NAME>
-│   │       └── sampleList_mergedBarcodes_NIOZ80.html   // barcode HTML report
+│   │       └── sampleList_mergedBarcodes_<LIB_NAME>.html   // barcode HTML report
 │   └── sampleList_mergedBarcodes_<LIB_NAME>.txt -> /path/to/original/bacode/file.tsv
 ├── runs
-│   └── <RUN_NAME>
-│       ├── <LIB_NAME>_data
+│   └── <RUN_NAME>                                //directory with all the data per RUN
+│       ├── <LIB_NAME>_data                       //directory with the processed data per library: <LIB_NAME>
 │       │   ├── barcodes                          //directory with extracted barcodes
 │       │   ├── barcodes_unassigned               //directory with extracted barcodes (reverse complement unassigned reads)
 │       │   ├── chimera                           //directory with qiimeras
@@ -355,7 +355,7 @@ Once that the pipeline is finished, you will have a structure very similar to th
 │       │   └── seqs_fw_rev_filtered.fasta        //Fasta file with demultiplexed reads after length filtering 
 │       ├── otu                                   //OTU analysis (ALL LIBRARIES)
 │       │   ├── representative_seq_set.fasta      //Fasta file with one rep. seq. per OTU
-│       │   └── taxonomy_<tool>                   //directory with the taxonomy assignation by <tool>: vsearch|blast|qiime
+│       │   └── taxonomy_<TOOL>                   //directory with the taxonomy assignation by <tool>: vsearch|blast|qiime
 │       │       ├── aligned                       //directory with the phylogenetics data 
 │       │       │   ├── filtered                  //aligment with the p_filtered singleton reads
 │       │       │   │   ├── representative_seq_set_noSingletons_aligned_pfiltered.fasta //Sequence alignment
@@ -366,12 +366,12 @@ Once that the pipeline is finished, you will have a structure very similar to th
 │       │       ├── otuTable_noSingletons.txt                   //biom table (txt format) without singletons
 │       │       ├── otuTable.txt                                //biom table (txt format)
 │       │       ├── representative_seq_set_noSingletons.fasta   //Fasta file with one rep. seq. per OTU without singletons
-│       │       ├── representative_seq_set_tax_<tool>.out        //Output file with the taxonomy assignation <tool>: vsearch|blast|qiime
+│       │       ├── representative_seq_set_tax_<TOOL>.out        //Output file with the taxonomy assignation <tool>: vsearch|blast|qiime
 │       │       └── summary                                      //directory with OTU tables in biom and txt format summarized at different taxonomic levels.
-│       ├── otu_report_<tool>.html                              //OTU report for ALL Libraries by <tool>: vsearch|blast|qiime 
-│       ├── otu_report_<tool>.pdf                               //Same as previous in pdf format
-│       ├── report_<LIB_NAME>_<tool>.html                        //Individual report by <LIB_NAME>
-│       ├── report_<LIB_NAME>_<tool>.pdf                         //Same as previous in pdf format
+│       ├── otu_report_<TOOL>.html                              //OTU report for ALL Libraries by <tool>: vsearch|blast|qiime 
+│       ├── otu_report_<TOOL>.pdf                               //Same as previous in pdf format
+│       ├── report_<LIB_NAME>_<TOOL>.html                        //Individual report by <LIB_NAME>
+│       ├── report_<LIB_NAME>_<TOOL>.pdf                         //Same as previous in pdf format
 │       ├── report_vsearch.zip                                  //zip file with the html reports and all their resources - "portable report"
 │       ├── report_files                                        //directory with all the resources for the html reports
 │       │   └── krona_report.vsearch.html                       //KRONA report for ALL Libraries by Sample
@@ -385,10 +385,11 @@ Once that the pipeline is finished, you will have a structure very similar to th
             ├── fw.fastq -> /path/to/raw/fw-reads.fq
             └── rv.fastq -> /path/to/raw/rv-reads.fq
 ```
-
+Please notice that we are listing only the most important files along with the previous file structure. In practice, you will notice some other files, most of them are just intermediate files used mainly for track and trace the progress, performance information or log some results.
+   
 ## 6. Pipeline adjustments
 
-The tools and methods for bioinformatic analysis are very diverse and they are constantly changing and improving, therefore this pipeline may not meet the current needs of some user, or maybe the user wants to perform some of the steps with a different or newer tool. In that case, we recommend the user to try to adapt this current work-flow according to her/his needs.
+The tools and methods for bioinformatic analysis are very diverse and they are constantly changing and improving, therefore CASCABEL may not meet the current needs of some user, or maybe the user wants to perform some of the steps with a different or newer tool. In that case, we recommend the user to try to adapt this current work-flow according to her/his needs.
 
 Snakemake is a very easy to understand work-flow language. It extends the Python syntax, adding syntactic structures for rule definition and additional controls. Just to give the user a very general idea, Snakemake rules have a name and a number of directives, the most important are: input, output and shell. The input and output directives are followed by lists of files that are expected to be used or created by the rule. The shell directive is followed by a Python string containing the shell command to execute. For more information on how to use Snakemake we recommend the following [tutorial](http://snakemake.readthedocs.io/en/stable/tutorial/tutorial.html)
 
