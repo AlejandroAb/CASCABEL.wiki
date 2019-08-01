@@ -8,7 +8,7 @@ CASCABEL can be customized to work on different marker genes, use different refe
 
 ## 2. Configuration
 
-### 2.1 Mapping file (barcode data)
+### 2.1. Mapping file (barcode data)
 
 If you are going to perform demultiplexing of your libraries, is very important to supply your mapping file between the barcodes used and its samples.
 
@@ -16,7 +16,7 @@ This file is in compliance with Qiime's mapping file, and therefore needs the fo
 
 This mapping file is validated during the pipeline execution. To see what validation criteria are taken into account, please check the following [link](http://qiime.org/scripts/validate_mapping_file.html).
 
-### 2.2 Initialize structure for multiple libraries
+### 2.2. Initialize structure for multiple libraries
 
 If the analysis you are planning to run, contains more than one library, you need to perform this step, otherwise, you can skip to the next step "Configuration file"
 
@@ -60,7 +60,7 @@ If your data is already demultiplexed and you want to run the pipeline for more 
 + Full path to forward raw reads
 + Full path to reverse raw reads
 
-### 2.3 The configuration file (config.yaml)
+### 2.3. The configuration file (config.yaml)
 
 Once that you have all your files in place and directory structure (only for multiple libraries), you need to edit the configuration file [config.yaml](../blob/master/config.yaml). This configuration is one of the most important steps since it encapsulates the workflow behavior and all the parameters to be applied to each rule.
 
@@ -68,11 +68,11 @@ The configuration file is written in [YAML language](http://yaml.org/). YAML™ 
 
 In this file, you only need to overwrite settings according to your needs, most values are already pre-configured. It is very important to keep the indentation of the file (don’t change the tabs and spaces), as well as the name of the parameters. But you can change the values of the parameters to deviate from the default settings. Any text after a hash tag is considered a comment and will be ignored by snakemake. 
 
-#### 2.3.1 General parameters section
+#### 2.3.1. General parameters section
 
 The general parameters section defines parameters that are global or general for the complete workflow execution, as well as extra information for the report generation.
 
-In this section, the **project name** and the **library name(s)** are the only **mandatory values** for both execution types (multiple libraries or single library) that you need to change. In order to do this, open the file with any text editor and set the values for the PROJECT and LIBRARY variables:
+In this section, the **project name** and the **library name(s)** are the only **mandatory values** for both execution types (multiple libraries or single library) that you need to change. In order to do this, open the file with any text editor and set the values for the PROJECT and LIBRARY parameters:
 
 ```yaml
 #------------------------------------------------------------------------------#
@@ -129,9 +129,9 @@ Or you can also pass those arguments with the *--config* option within the comma
 
 `snakemake --configfile config.yaml --config RUN="MyRUN" fw_reads="/path/to/raw/data/fw_reads.fq" RV_reads="/path/to/raw/data/rv_reads.fq" metadata="/path/to/barcode/file.tsv"`
 
-The RUN variable can be set here or remain empty, in the latter case, the user must assign this value via the command line. This parameter should be an alphanumeric string without spaces, try to use a name that will help you identify this specific run in the future, i.e., include the date or some particular configuration you are using or testing.
+The *RUN* parameter can be set here or remain empty, in the latter case, the user must assign this value via the command line. This parameter should be an alphanumeric string without spaces, try to use a name that will help you identify this specific run in the future, i.e., include the date or some particular configuration you are using or testing.
 
-The “description” variable is designed to store information that is included in the final report, so you can use this variable if you want to have some specific description of your analysis on the final report.
+The *description* parameter is designed to store information that is included in the final report, so you can use this variable if you want to have some specific description of your analysis on the final report.
 
 ```yaml
 #------------------------------------------------------------------------------#
@@ -166,7 +166,7 @@ By default, CASCABEL operates with uncompressed fastq files, in order to change 
 #------------------------------------------------------------------------------#
 gzip_input: "T"
 ```
-#### 2.3.2 Report parameters section
+#### 2.3.2. Report parameters section
 
 This section defines parameters that will influence the type of report to be generated at the end of the workflow.
 By default, CASCABEL only generates an HTML report, however, you can choose to create a pdf file or a compressed file with all the html resources in order to make the HTML report "full portable".
@@ -198,7 +198,7 @@ wkhtmltopdf_command: "wkhtmltopdf"
 #------------------------------------------------------------------------------#
 portableReport: "T"
 ```
-#### 2.3.3 Specific rule parameters section
+#### 2.3.3. Specific rule parameters section
 In this section of the configuration file, you can find all the parameters used to run the different rules during the execution of the pipeline.    
 
 All the parameters contain some default value and they are group together according to the rule they belong to. Each set of parameters, starts with a block comment, indicating to which rule the parameters belong to, following we have a brief explanation of the rule and following the parameter usage and if applicable, the possible values this parameter can take. It is recommended to **go trough ALL the configuration file** and change the default values according to your specific needs or characteristics of your dataset.
@@ -235,17 +235,17 @@ pear:
 ## 3. Running CASCABEL
 Once that the configuration file has been filled according to your needs, you are ready to run the pipeline. To do this, you should be located in the “CASCABEL” directory and then use the following command:
 
-`snakemake --config RUN="test"  --configfile config.yaml`
+`snakemake  --configfile config.yaml`
 
-If you haven't specified the RUN parameter in the config file, you have to provide it with the *snakemake* command. e.g. 
+If you haven't specified the RUN parameter in the config file, you have to provide it with the *--config* flag. e.g. 
 
 `snakemake --config RUN="test"  --configfile config.yaml`
 
 Snakemake applies the rules given in the Snakefile in a top-down way. The application of a rule to generate a set of output files is called job. Snakemake **only re-runs jobs if one of the input files is newer than one of the output files or one of the input files will be updated by another job**. CASCABEL is designed in such a way that the *RUN* parameter creates a new directory (with the name of the *RUN*) where all the results are stored, this way, the pipeline can re-run no matter if the inputs didn’t change, and allowing the user to have several runs with different configurations and benchmarks of the different results. Be sure to change the *RUN* parameter to take advantage of that!.
 
-> Please notice that you can overwrite almost any value from the configuration file using the **--config** flag and the name of the parameter with the snakemake command. 
+> Please notice that you can overwrite almost any value from the configuration file using the **--config** flag, the name of the parameter to update, and its value.
 
-### 3.1 Dry run
+### 3.1. Dry run
 
 Before running the complete workflow, it is good practice to first make a **dry run**. The idea of this is to check if all the steps are working in principle, as well as to see the rules and commands that are going to be executed. The dry run is performed by including the flags **-n** (print the execution plan instead of actually performing the steps). The **-p** flag instructs Snakemake to also print the resulting shell command for illustration. e.g.:
 
@@ -333,9 +333,9 @@ Having this flag set to "F" will skip all the checking points. Hereunder a compl
 ## 5. Results
 Once that the pipeline is finished, you will have a structure very similar to the following:
 
-```
+```javascript
 ├── metadata
-│   ├── bc_validation // this is a comment
+│   ├── bc_validation 
 │   │   └── <LIB_NAME>
 │   │       ├── sampleList_mergedBarcodes_NIOZ80.html
 │   └── sampleList_mergedBarcodes_<LIB_NAME>.txt -> /path/to/original/bacode/file.tsv
