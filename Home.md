@@ -60,6 +60,8 @@ If your data is already demultiplexed and you want to run the pipeline for more 
 + Full path to forward raw reads
 + Full path to reverse raw reads
 
+*Please, notice that in the next step, while filling up the configuration file, the PROJECT parameter has to be the same as the one entered while using this script, as well as for the LIBRARY parameter, all the libraries should be included surrounded by quotes and comma-separated (see the example on section below).*
+
 ### 2.3. The configuration file (config.yaml)
 
 Once that you have all your files in place and directory structure (only for multiple libraries), you need to edit the configuration file [config.yaml](../blob/master/config.yaml). This configuration is one of the most important steps since it encapsulates the workflow behavior and all the parameters to be applied to each rule.
@@ -90,10 +92,10 @@ PROJECT: "PROJECT_NAME"
 # SAMPLES/LIBRARIES you want to include in the analysis.                       #
 # Use the same library names as with the init_sample.sh script.                #
 # Include each library name surrounded by quotes, and comma separated.         #
-# e.g., LIBRARY: ["SAMP_1","SAMP_2",..."SAMP_N"]                                 #
+# e.g., LIBRARY: ["LIB_1","LIB_2",..."LIB_N"]                                 #
 #------------------------------------------------------------------------------#
 
-LIBRARY: ["NIOZ_XX"]
+LIBRARY: ["SAMP_XX"]
 ```
 In the case that you want to run the pipeline for multiple library analysis, make sure to make the correct match between the project name and the libraries used with the *init_sample.sh* script (view: [section 2.2](../../wiki#22-initialize-structure-for-multiple-libraries)) and the ones used in the configuration file.
 
