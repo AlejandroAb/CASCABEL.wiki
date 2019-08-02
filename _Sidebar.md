@@ -1,3 +1,4 @@
+**Wiki**
 * [1. Introduction](../wiki#1-introduction)
 * [2. Configuration](../wiki#2-configuration)
    * [2.1. Mapping file (barcode data)](../wiki#21-mapping-file-barcode-data)
@@ -12,3 +13,10 @@
 * [4. Interactive mode](../wiki#4-interactive-mode)
 * [5. Results](../wiki#5-results)
 * [6. Pipeline adjustments](../wiki#6-pipeline-adjustments)
+
+
+***
+
+**Other Resources**
+
+* [Workflow diagram](../Diagram)
