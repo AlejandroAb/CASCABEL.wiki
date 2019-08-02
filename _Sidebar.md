@@ -20,3 +20,4 @@
 **Other Resources**
 
 * [Workflow diagram](../Diagram)
+* [Directed Acyclic Graph](../DAG)
