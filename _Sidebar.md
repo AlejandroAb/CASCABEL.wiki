@@ -19,5 +19,5 @@
 
 **Other Resources**
 
-* [Workflow diagram](../Diagram)
-* [Directed Acyclic Graph](../DAG)
+* [Workflow diagram](../wiki/Diagram)
+* [Directed Acyclic Graph](../wiki/DAG)
