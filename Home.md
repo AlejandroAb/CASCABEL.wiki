@@ -329,8 +329,19 @@ interactive : "T"
 
 ```
 
-Having this flag set to "F" will skip all the checking points. Hereunder a complete list of the interactive points:
-<tbd>
+Having this flag set to "F" will skip all the checking points. Hereundera table with all the interactive points.
+
+| Checkpoint        | Rule           | Description  |
+| ------------- |-------------| -----|
+| Quality on raw reads | validateQC | Validates FastQC results after quality check on raw reads. If the report contains more than a certain number of errors or warnings, Cascabel will suggest the user to verify the complete FastQC report before continuing. 
+| Assembled reads |  validatePear | After assembly, Cascabel verifies the percentage of assembled reads, if this percentage is under a pre-defined threshold (config.yaml - [pear][prcpear] - ) The pipeline will warn the user about this fact, so the user is able to fine-tune the assembly parameters or continue with  subsequent analyzes.
+| Quality on assembled reads | validateFastQCPear | Same as *validateQC* rule but on assembled reads.
+| Barcode metadata validation |  validateBCV | Cascabel runs QIIME's *validate_mapping_file.py* in order to asses the format of the file with metadata and barcode information. If this report returns any error or warning, Cascabel will make a pause to elt the user knows about these possible errors. 
+| Library demultiplexing | validateDemultiplex | If demultiplexing is performed, Cascabel will always make a stop in this checkpoint, in order to let the user know the percentage of successfully assigned reads. Then, the user will have the opportunity to either continue or fine-tune some parameters and re-run the library splitting.  
+ | Length filtering | remove_short_long_reads | Cascabel computes a histogram based on the length of the assembled reads. Next, such information is shown to the user so he/she can decide based on the data, where to apply the cut values. For this, several options are available.
+|  Remove Chimeras | remove_chimera | After chimera identification is performed, Cascabel will show the result to the user in order to decide to keep or discard chimeric sequences.  After performing the chimera identification, Cascabel will show the result to the user to decide if the chimeric sequences are kept or discarded.
+
+Please notice that although that all the checking points are executed, not necessarily Cascabel will stop at all these points to require user input. When the results are good and above some thresholds, Cascabel will continue with downstream analyzes. 
 
 ## 5. Results
 Once that the pipeline is finished, you will have a structure very similar to the following:
