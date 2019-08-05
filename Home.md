@@ -97,7 +97,7 @@ PROJECT: "PROJECT_NAME"
 
 LIBRARY: ["SAMP_XX"]
 ```
-In the case that you want to run the pipeline for multiple library analysis, make sure to make the correct match between the project name and the libraries used with the *init_sample.sh* script (view: [section 2.2](../../wiki#22-initialize-structure-for-multiple-libraries)) and the ones used in the configuration file.
+In the case that you want to run the pipeline for multiple library analysis, make sure to make the correct match between the project name and the libraries used with the *init_sample.sh* script and the ones used in the configuration file (view: [section 2.2](../wiki#22-initialize-structure-for-multiple-libraries)).
 
 If you are planning to run CASCABEL for a single library analysis, you can provide the complete path for the raw reads and the barcode metadata file directly on the configuration file (recommended), instead of using the init_sample.sh script:
 
