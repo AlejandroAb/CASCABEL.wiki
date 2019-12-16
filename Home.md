@@ -307,7 +307,44 @@ This option is very useful when it is needed to fine-tune some arguments on the 
 
 `snakemake --configfile config.yaml  --forcerun cutadapt`
 
-## 4. Interactive mode
+## 4. Unpaired workflow
+
+Sometimes, universal primers like the forward 15F (GTGCCAGCMGCCGCGGTAA) and the reverse primer 926R (CCGYCAATTYMTTTRAGTTT) can potentially amplify both: bacterial 16S ribosomal RNA and eukaryotic 18S ribosomal RNA, having this last one a fragment size typically around 575–595 bp, thus, in an Illumina run 2x250, forward and reverse reads won't overlap, therefore these reads are generally discarded. 
+
+CASCABEL allows an option to merge unpaired data and continue with downstream analysis using such reads, instead of working with the peared dataa   
+```yaml
+#------------------------------------------------------------------------------#
+#                             UNPAIRED FLOW                                    #
+#------------------------------------------------------------------------------#
+# A regular workflow for marker gene analysis using paired-end data,           #
+# comprehends the assembly of forward and reverse reads, prior to continuing   #
+# with downstream analysis, behavior, that is implemented within this pipeline.# 
+# However, primers can potentially amplify fragments larger than the expected  #
+# ones, therefore, there is no overlap between FR and RV reads, thus discarding# 
+# all those "un-paired" reads during the assembly. For this scenario, Cascabel #
+# implements an alternative flow, where instead of continue downstream analyses#
+# with assembled reads, un-assembled reads are concatenated together with a    #
+# degenerated base 'N' between the FW reads and the reverse complemented RV    #
+# reads (which does not significantly influence k-mer based classification     #
+# such as RDP).                                                                #
+#                                                                              #
+# UNPAIRED_DATA_PIPELINE:    If you want to run this special WF set this flag  #
+#                            to "T" [default: "F"]                             #
+# CHAR_TO_PAIR:              Char or charcters to merge FW nad RV read.        #
+#                            [default: "N"]                                    #
+# QUALITY_CHAR:              Within this pipeline, assembled reads are still   #
+#                            represented in fastq files, therefore it is need  #
+#                            to supply the quality character, to merge the     #
+#                            reads.                                            #   
+#------------------------------------------------------------------------------#
+UNPAIRED_DATA_PIPELINE: "T"
+CHAR_TO_PAIR: "N"
+QUALITY_CHAR: "#"
+
+```
+
+
+## 5. Interactive mode
 
 One of the goals of CASCABEL is not to only run all the steps for the analysis, but rather, to interpret some of the output files and according to this interpretation, warn the user of possible failures or things to take into account in the analysis. Therefore, during the execution of the pipeline you will be prompted to enter or confirm some data, when running on this *interactive mode* 
 
