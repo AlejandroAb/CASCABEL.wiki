@@ -380,7 +380,7 @@ Having this flag set to "F" will skip all the checking points. Hereundera table 
 
 Please notice that although that all the checking points are executed, not necessarily Cascabel will stop at all these points to require user input. When the results are good and above some thresholds, Cascabel will continue with downstream analyzes. 
 
-## 5. Results
+## 6. Results
 Once that the pipeline is finished, you will have a structure very similar to the following:
 
 ```javascript
