@@ -34,7 +34,7 @@ Example:
 
 `$ Scripts/init_sample.sh Project_Name Library_name /full/path/to/barcode/file.tsv /full/path/to/raw/fw_reads.fq /full/path/to/raw/rv_reads.fq`
 
-This step is executed internally while analyzing a single amplicon sequencing library, however, for multi library analysis it is needed to do it manually for all the libraries the user want to run. In order to do so, run the **same script**, with the **same project name** but **different library names** and off course, **different absolute paths** pointing at the proper barcode data file and raw reads.
+This step is executed internally while analyzing a single amplicon sequencing library, however, for multi library analysis, it is needed to do it manually for all the libraries the user wants to run. In order to do so, run the **same script**, with the **same project name** but **different library names** and of course, **different absolute paths** pointing at the proper barcode data file and raw reads.
 
 After running the script, you should have a directory structure similar to the following:
 
@@ -51,7 +51,7 @@ After running the script, you should have a directory structure similar to the f
     └── <LIBRARY_NAME_B>
         └── rawdata
             ├── fw.fastq -> /path/to/raw/data/fw_reads_B.fq
-            └── rv.fastq -> /path/ro/raw/data/rv_reads_B.fq
+            └── rv.fastq -> /path/to/raw/data/rv_reads_B.fq
 ```
 If your data is already demultiplexed and you want to run the pipeline for more than one pair of fastq files, you need to do a similar step, but instead of using the init_sample.sh you need to use the init_sample_dmx.sh script and provide the following fields:
 
@@ -301,9 +301,9 @@ filter_alignment.py -i PROJECT_NAME/runs/TT/otu/uclust/aligned/representative_se
 ```
 ### 3.2. Re run from specific rule
 
-Whenever you want to run CASCABEL from some specific point, you can do this by passing the **--forcerun** argument with the name of the rule you will like to re start the analysis.
+Whenever you want to run CASCABEL from some specific point, you can do this by passing the **--forcerun** argument with the name of the rule you will like to restart the analysis.
 
-This option is very useful when it is needed to fine-tune some arguments on the configuration file in order to re run the pipeline, but you want to preserve results/outputfiles from previous rules (relative to the rule's arguments changed) but overwrite outputs from downstream rules. e.g., Restart a flow from the cutadapt rule:
+This option is very useful when it is needed to fine-tune some arguments on the configuration file in order to re-run the pipeline, but you want to preserve results/outputfiles from previous rules (relative to the rule's arguments changed) but overwrite outputs from downstream rules. e.g., Restart a flow from the cutadapt rule:
 
 `snakemake --configfile config.yaml  --forcerun cutadapt`
 
@@ -346,7 +346,7 @@ QUALITY_CHAR: "#"
 
 ## 5. Interactive mode
 
-One of the goals of CASCABEL is not to only run all the steps for the analysis, but rather, to interpret some of the output files and according to this interpretation, warn the user of possible failures or things to take into account in the analysis. Therefore, during the execution of the pipeline you will be prompted to enter or confirm some data, when running on this *interactive mode* 
+One of the goals of CASCABEL is not to only run all the steps for the analysis, but rather, to interpret some of the output files and according to this interpretation, warn the user of possible failures or things to take into account in the analysis. Therefore, during the execution of the pipeline you will be prompted to enter or confirm some data when running on this *interactive mode* 
 
 ```yaml
 #------------------------------------------------------------------------------#
@@ -437,9 +437,9 @@ Once that the pipeline is finished, you will have a structure very similar to th
 ```
 Please notice that we are listing only the most important files along with the previous file structure. In practice, you will notice some other files, most of them are just intermediate files used mainly for track and trace the progress, performance information or log some results.
    
-## 6. Pipeline adjustments
+## 7. Pipeline adjustments
 
-The tools and methods for bioinformatic analysis are very diverse and they are constantly changing and improving, therefore CASCABEL may not meet the current needs of some user, or maybe the user wants to perform some of the steps with a different or newer tool. In that case, we recommend the user to try to adapt this current work-flow according to her/his needs.
+The tools and methods for bioinformatic analysis are very diverse and they are constantly changing and improving, therefore CASCABEL may not meet the current needs of some users, or maybe the user wants to perform some of the steps with a different or newer tool. In that case, we recommend the user to try to adapt this current work-flow according to her/his needs.
 
 Snakemake is a very easy to understand work-flow language. It extends the Python syntax, adding syntactic structures for rule definition and additional controls. Just to give the user a very general idea, Snakemake rules have a name and a number of directives, the most important are: input, output and shell. The input and output directives are followed by lists of files that are expected to be used or created by the rule. The shell directive is followed by a Python string containing the shell command to execute. For more information on how to use Snakemake we recommend the following [tutorial](http://snakemake.readthedocs.io/en/stable/tutorial/tutorial.html)
 
