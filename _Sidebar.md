@@ -10,9 +10,10 @@
 * [3. Running CASCABEL](../wiki#3-running-cascabel)
    * [3.1. Dry run](../wiki#31-dry-run) 
    * [3.2. Re run from specific rule](../wiki#32-re-run-from-specific-rule)
-* [4. Interactive mode](../wiki#4-interactive-mode)
-* [5. Results](../wiki#5-results)
-* [6. Pipeline adjustments](../wiki#6-pipeline-adjustments)
+* [4. Results](../wiki#4-unpaired-workflow)
+* [5. Interactive mode](../wiki#5-interactive-mode)
+* [6. Results](../wiki#6-results)
+* [7. Pipeline adjustments](../wiki#7-pipeline-adjustments)
 
 
 ***
