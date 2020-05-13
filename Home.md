@@ -281,6 +281,70 @@ pear:
   extra_params: ""
   prcpear: 90
 ```
+
+#### 2.3.5. Assign taxonomy
+
+
+CASCABEL supports multiple taxonomy assignation methods or tools: 
+
+1. VSEARCH (global pairwise alignment).
+2. BLAST+.   
+3. QIIME. Runs the assign_taxonomy.py script which can use any of the following methods: 
+   * BLAST. This uses the old version of BLAST (not BLAST+).
+   * UCLUST. A method based on sequence clustering. To use this method type 
+   * RDP classifier 
+
+In order to select the desired tool, you have to enter one of the following values in the **tool** section:
+
+```yaml
+assignTaxonomy:
+  tool: "VSEARCH|BLAST|QIIME"
+  blast:
+    fasta_db: ""
+    mapFile: ""
+    taxo_separator: "';'" 
+  ...
+  vsearch:
+    db_file: ""
+    mapFile: ""
+ ...
+  qiime:
+    method: ""
+    mapFile: ""
+    dbFile: ""
+...
+```
+After selecting the tool, you need to enter the values only for the selected one. As you can see above, each tool has their own options.
+
+The instructions on how to complete the variables for any specific method are clearly detailed within the configuration file. 
+
+Any of these methods need to be supplied with a fasta file (or blast database for BLAST methods) and its corresponding mapping file, which have to map the sequence accessions (according to the supplied fasta file) and their taxonomy. This file should be a two-column file, tab-separated with the accessions in the first column and the taxonomy in the second column with the taxonomic levels separated by a semicolon (;), however, this can be modified with the *taxo_separator* variable. e.g. `AY190.44  Bacteria;Firmicutes;Bacilli;...` 
+
+In this sense, CASCABEL can work with almost any reference database or custom databases made by the users. With the aim to help in the process of mapping file creation for custom databases, we also suggest the usage of our tool [TaxoMapper](https://github.com/AlejandroAb/TaxoMapper). For example, if you have a custom set of nucleotide sequences downloaded from NCBI and you need to create a mapping file for CASCABEL (this suppose your fasta file have the NCBI's accession numbers in the header) you only need to follow these steps:
+
+* Download the nucleotide to tax id [mapping file](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/accession2taxid/nucl_gb.accession2taxid.gz) *(More mapping files [here](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/accession2taxid))*
+* Download and load database for [TaxoMapper](https://github.com/AlejandroAb/TaxoMapper#installation)
+* Run TaxoMapper with the following command:
+```
+java -jar TaxoMapper.jar -M QIIME -o nucl_gb.accession2path  -tc 3 -ac 2 -m nucl_gb.accession2taxid  -r CUSTOM superkingdom,phylum,class,order,family,genus,species -u <db_user> -p <db_pass>
+```
+
+This will create an output file **nucl_gb.accession2path** with the expected format.
+
+The previous command translate/map the entries:
+
+```
+A00036  A00036.1        1423    38633
+A04646  A04646.1        1717    21694064
+```
+
+to:
+
+```
+A00036.1        k__Bacteria; p__Firmicutes; c__Bacilli; o__Bacillales; f__Bacillaceae; g__Bacillus; s__Bacillus subtilis
+A04646.1        k__Bacteria; p__Actinobacteria; c__Actinobacteria; o__Corynebacteriales; f__Corynebacteriaceae; g__Corynebacterium; s__Corynebacterium diphtheriae 
+````
+
 ## 3. Running CASCABEL
 Once that the configuration file has been filled according to your needs, you are ready to run the pipeline. To do this, you should be located in the “CASCABEL” directory and then use the following command:
 
