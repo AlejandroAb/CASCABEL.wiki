@@ -59,7 +59,7 @@ If your data is already demultiplexed, you need to do a similar step, but instea
 
 *Please, notice that while filling up the configuration file, the PROJECT parameter has to be the same as the one entered while using this script, as well as for the LIBRARY parameter, all the libraries should be included surrounded by quotes and comma-separated (see the example on the [general parameter section](../wiki#231-general-parameters-section)).*
 
-### 2.1. Mapping file (barcode data)
+### 2.2. Mapping file (barcode data)
 
 If you are going to perform demultiplexing of your libraries, is very important to supply your mapping file between the barcodes used and its samples.
 
@@ -96,7 +96,6 @@ Following some of the most important details about the mapping file:
 * Must be unique.
 * All the barcodes need to have the same length
 * Only A, C, T, G allowed
-
 
 ### 2.3. The configuration file (config.yaml)
 
