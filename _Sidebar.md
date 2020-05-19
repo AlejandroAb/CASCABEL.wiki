@@ -1,8 +1,8 @@
 **Wiki**
 * [1. Introduction](../wiki#1-introduction)
 * [2. Configuration](../wiki#2-configuration)
-   * [2.1. Mapping file (barcode data)](../wiki#21-mapping-file-barcode-data)
-   * [2.2. Initialize structure for multiple libraries](../wiki#22-initialize-structure-for-multiple-libraries)
+   * [2.1. Input files](../#21-input-files)
+   * [2.2. Mapping file (barcode data)](../wiki#22-mapping-file-barcode-data)
    * [2.3. The configuration file (config.yaml)](../wiki#23-the-configuration-file-configyaml)
       * [2.3.1. General parameters section](../wiki#231-general-parameters-section)
       * [2.3.2. Report parameters section](../wiki#232-report-parameters-section)
