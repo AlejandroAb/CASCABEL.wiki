@@ -2,11 +2,62 @@
 ## 1. Introduction
 During bioinformatic analysis, we often have to deal with multiple large data sets. Good scientific practice requires that all the steps of the analysis can be reproduced, which is mainly possible if all steps have been properly documented. In addition, the same analyses might have to be applied to different data sets to compare results from one data set from another. Structured work-flows facilitate assuring reproducibility and comparability of analyses.
 
-The pipeline was designed for short read high-throughput sequence data. It covers quality control on the fastq files, assembling paired-end reads to fragments (it can also handle single end data), splitting the libraries into samples, OTU picking and taxonomy assignment. Besides other output files, it will return an OTU table.
+The pipeline was designed for short read high-throughput sequence data. It covers quality control on the fastq files, assembling paired-end reads to fragments, splitting the libraries into samples, OTU/ASV picking and taxonomy assignment. Besides other output files, it will return an OTU/ASV table.
 
 CASCABEL can be customized to work on different marker genes, use different reference databases and applying a range of different methods for e.g. picking OTUs. Many steps are based on different public tools, among them, some [QIIME](http://qiime.org/) scripts and the full functionality of these scripts is available to the user.
 
 ## 2. Configuration
+
+### 2.1. Input files
+
+Cascabel is designed to run with paired-end data and thus, forward and reverse reads must be supplied. Cascabel can also perform library demultiplexing, in that case, a [mapping file between](wiki#22-mapping-file-barcode-data) samples and barcodes must be provided. 
+
+These input files can be supplied directly into the [configuration file](../wiki#23-the-configuration-file-configyaml) for one single library, or you can specify one or more libraries into a text file, tab-separated with the following columns:
+
+* Library: Name of the library (this, has to match with the values entered in the [LIBRARY variable](wiki#231-general-parameters-section)).                          
+* Forward reads: Full path to the forward reads.           
+* Reverse reads: Full path to the reverse reads. 
+* metadata: Full path to the file with the information for demultiplexing the samples (only if needed).  
+
+If you want to avoid the creation of this file a third solution is also available by creating the directory structure and linking the raw data as it is expected for running the pipeline. For this, you can execute the init_sample.sh script by yourself. The script needs 5 arguments, in the exact same order as follows:
+
++ The name of the project
++ The name of the library
++ Full path to barcode data file
++ Full path to forward raw reads
++ Full path to reverse raw reads
+
+Example:
+
+`$ Scripts/init_sample.sh Project_Name Library_name /full/path/to/barcode/file.tsv /full/path/to/raw/fw_reads.fq /full/path/to/raw/rv_reads.fq`
+
+This step is executed internally while analyzing a single amplicon sequencing library, however, for multi library analysis, it is needed to do it manually for all the libraries the user wants to run. In order to do so, run the **same script**, with the **same project name** but **different library names** and of course, **different absolute paths** pointing at the proper barcode data file and raw reads.
+
+After running the script, you should have a directory structure similar to the following:
+
+```javascript
+ <PROJECT_NAME>
+├── metadata
+│   ├── sampleList_mergedBarcodes_<LIBRARY_NAME_A>.txt -> /path/to/barcode/file_A.tsv
+│   └── sampleList_mergedBarcodes_<LIBRARY_NAME_B>.txt -> /path/to/barcode/file_B.tsv
+└── samples
+    ├── <LIBRARY_NAME_A>
+    │   └── rawdata
+    │       ├── fw.fastq -> /path/to/raw/data/fw_reads_A.fq
+    │       └── rv.fastq -> /path/ro/raw/data/rv_reads_A.fq
+    └── <LIBRARY_NAME_B>
+        └── rawdata
+            ├── fw.fastq -> /path/to/raw/data/fw_reads_B.fq
+            └── rv.fastq -> /path/to/raw/data/rv_reads_B.fq
+```
+If your data is already demultiplexed, you need to do a similar step, but instead of using the init_sample.sh you need to use the init_sample_dmx.sh script and provide the following fields:
+
++ The name of the project
++ The name of the library
++ Full path to forward raw reads
++ Full path to reverse raw reads
+
+*Please, notice that while filling up the configuration file, the PROJECT parameter has to be the same as the one entered while using this script, as well as for the LIBRARY parameter, all the libraries should be included surrounded by quotes and comma-separated (see the example on the [general parameter section](../wiki#231-general-parameters-section)).*
 
 ### 2.1. Mapping file (barcode data)
 
@@ -46,51 +97,6 @@ Following some of the most important details about the mapping file:
 * All the barcodes need to have the same length
 * Only A, C, T, G allowed
 
-### 2.2. Initialize structure for multiple libraries
-
-If the analysis you are planning to run, contains more than one library, you need to perform this step, otherwise, you can skip to the next step "Configuration file"
-
-This step consists of creating the directory structure and linking the raw data to the right places within this structure for a multi library run.
-
-For this, you need to execute the init_sample.sh script. The script needs 5 arguments, in the exact same order as follows:
-
-+ The name of the project
-+ The name of the library
-+ Full path to barcode data file
-+ Full path to forward raw reads
-+ Full path to reverse raw reads
-
-Example:
-
-`$ Scripts/init_sample.sh Project_Name Library_name /full/path/to/barcode/file.tsv /full/path/to/raw/fw_reads.fq /full/path/to/raw/rv_reads.fq`
-
-This step is executed internally while analyzing a single amplicon sequencing library, however, for multi library analysis, it is needed to do it manually for all the libraries the user wants to run. In order to do so, run the **same script**, with the **same project name** but **different library names** and of course, **different absolute paths** pointing at the proper barcode data file and raw reads.
-
-After running the script, you should have a directory structure similar to the following:
-
-```javascript
- <PROJECT_NAME>
-├── metadata
-│   ├── sampleList_mergedBarcodes_<LIBRARY_NAME_A>.txt -> /path/to/barcode/file_A.tsv
-│   └── sampleList_mergedBarcodes_<LIBRARY_NAME_B>.txt -> /path/to/barcode/file_B.tsv
-└── samples
-    ├── <LIBRARY_NAME_A>
-    │   └── rawdata
-    │       ├── fw.fastq -> /path/to/raw/data/fw_reads_A.fq
-    │       └── rv.fastq -> /path/ro/raw/data/rv_reads_A.fq
-    └── <LIBRARY_NAME_B>
-        └── rawdata
-            ├── fw.fastq -> /path/to/raw/data/fw_reads_B.fq
-            └── rv.fastq -> /path/to/raw/data/rv_reads_B.fq
-```
-If your data is already demultiplexed and you want to run the pipeline for more than one pair of fastq files, you need to do a similar step, but instead of using the init_sample.sh you need to use the init_sample_dmx.sh script and provide the following fields:
-
-+ The name of the project
-+ The name of the library
-+ Full path to forward raw reads
-+ Full path to reverse raw reads
-
-*Please, notice that in the next step, while filling up the configuration file, the PROJECT parameter has to be the same as the one entered while using this script, as well as for the LIBRARY parameter, all the libraries should be included surrounded by quotes and comma-separated (see the example on section below).*
 
 ### 2.3. The configuration file (config.yaml)
 
