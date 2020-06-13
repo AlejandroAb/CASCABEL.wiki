@@ -6,9 +6,9 @@
    * [2.3. The configuration file (config.yaml)](../wiki#23-the-configuration-file-configyaml)
       * [2.3.1. General parameters section](../wiki#231-general-parameters-section)
       * [2.3.2. Report parameters section](../wiki#232-report-parameters-section)
-      * [2.3.3. Specific rule parameters section](../wiki#233-analysis-type)
+      * [2.3.3. Analysis type](../wiki#233-analysis-type)
       * [2.3.4. Specific rule parameters section](../wiki#234-specific-rule-parameters-section)
-      * [2.3.5. Specific rule parameters section](../wiki#235-assign-taxonomy)
+      * [2.3.5. Assign taxonomy](../wiki#235-assign-taxonomy)
 
 * [3. Running CASCABEL](../wiki#3-running-cascabel)
    * [3.1. Dry run](../wiki#31-dry-run) 
