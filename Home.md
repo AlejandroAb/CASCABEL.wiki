@@ -552,8 +552,19 @@ Once that the pipeline is finished, you will have a structure very similar to th
             └── rv.fastq -> /path/to/raw/rv-reads.fq
 ```
 Please notice that we are listing only the most important files along with the previous file structure. In practice, you will notice some other files, most of them are just intermediate files used mainly for track and trace the progress, performance information or log some results.
-   
-## 7. Pipeline adjustments
+
+## 7. Cluster configuration
+
+Snakemakes already provides all the necessary capabilities to deploy any workflow in cluster environments, therefore we advice you to be aware of the latest [Snakemake documentation](https://snakemake.readthedocs.io/en/stable/executing/cluster.html) to take the most advantage of this utility. 
+An example of how to execute Cascabel in a Sun Grid Engine queuing system:
+
+`snakemake --cluster " qsub -q all.q@n0065 -l h_vmem=50G -pe threaded 16"  --configfile config.yaml`
+
+In this example, please note that the --cluster argument, must start with a whitespace. Otherwise, it can be interpreted as normal Snakemake arguments, and execution will fail. 
+
+Snakemake creates a job script for each job to execute, therefore all the arguments passed to the --cluster option are inherited to each rule. Each rule can also have its own cluster parameters. In order to achieve so, please see the following [example](https://snakemake.readthedocs.io/en/stable/snakefiles/configuration.html#cluster-configuration-deprecated), although it is also recommended to create a[snakemake profile](https://snakemake.readthedocs.io/en/stable/executing/cli.html#profiles).
+
+## 8. Pipeline adjustments
 
 The tools and methods for bioinformatic analysis are very diverse and they are constantly changing and improving, therefore CASCABEL may not meet the current needs of some users, or maybe the user wants to perform some of the steps with a different or newer tool. In that case, we recommend the user to try to adapt this current work-flow according to her/his needs.
 
