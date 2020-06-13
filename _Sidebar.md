@@ -16,7 +16,8 @@
 * [4. Unpaired Workflow](../wiki#4-unpaired-workflow)
 * [5. Interactive mode](../wiki#5-interactive-mode)
 * [6. Results](../wiki#6-results)
-* [7. Pipeline adjustments](../wiki#7-pipeline-adjustments)
+* [7. Cluster configuration](../wiki#7-cluster-configuration)
+* [8. Pipeline adjustments](../wiki#8-pipeline-adjustments)
 
 
 ***
