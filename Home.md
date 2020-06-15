@@ -560,9 +560,10 @@ An example of how to execute Cascabel in a Sun Grid Engine queuing system:
 
 `snakemake --cluster " qsub -q all.q@n0065 -l h_vmem=50G -pe threaded 16"  --configfile config.yaml`
 
-In this example, please note that the _--cluster argument_ -the string within quotes- must start with a whitespace. Otherwise, it can be interpreted as normal Snakemake arguments, and the execution will fail. Within this string, any cluster argument can be provided. 
 
-Snakemake creates a job script for each rule to execute within the workflow, therefore all the arguments passed to the --cluster option are inherited to each one of these rules. However, you can provide specific arguments per rule by providing a [cluster-configuration file](https://snakemake.readthedocs.io/en/stable/snakefiles/configuration.html#cluster-configuration-deprecated), although it is also recommended to create a[snakemake profile](https://snakemake.readthedocs.io/en/stable/executing/cli.html#profiles).
+In this example, please note that the _--cluster argument_ (the string within quotes) must start with a whitespace. Otherwise, it can be interpreted as normal Snakemake arguments, and the execution will fail. Within this string, any cluster argument can be provided, for instance, in the example above _-q_ represents the name of the node where the job is going to run (it must be a valid name according to your system), _-l-_ specifies the maximum RAM memory and _-pe threaded_ will denote the parallel environment and the number of cores. Please be aware that these arguments, need to be supplied according to your queuing system specifications.  
+
+Snakemake creates a job script for each rule to execute within the workflow, therefore all the arguments passed to the --cluster option are inherited to each one of these rules. However, you can provide specific arguments per rule by providing a [cluster-configuration file](https://snakemake.readthedocs.io/en/stable/snakefiles/configuration.html#cluster-configuration-deprecated), although it is also recommended to create a [snakemake profile](https://snakemake.readthedocs.io/en/stable/executing/cli.html#profiles).
 
 ## 8. Pipeline adjustments
 
