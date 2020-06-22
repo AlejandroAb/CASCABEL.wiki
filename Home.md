@@ -17,7 +17,7 @@ These input files can be supplied directly into the [configuration file](../wiki
 * Library: Name of the library (this, has to match with the values entered in the [LIBRARY variable](wiki#231-general-parameters-section)).                          
 * Forward reads: Full path to the forward reads.           
 * Reverse reads: Full path to the reverse reads. 
-* metadata: Full path to the file with the information for demultiplexing the samples (only if needed).  
+* metadata: Full path to the barcode mapping file with the information for demultiplexing the samples (only if needed). For details, see section [2.2](../wiki#22-mapping-file-barcode-data).
 
 If you want to avoid the creation of this file a third solution is also available by creating the directory structure and linking the raw data as it is expected for running the pipeline. For this, you can execute the init_sample.sh script by yourself. The script needs 5 arguments, in the exact same order as follows:
 
@@ -61,7 +61,7 @@ If your data is already demultiplexed, you need to do a similar step, but instea
 
 ### 2.2. Mapping file (barcode data)
 
-If you are going to perform demultiplexing of your libraries, is very important to supply your mapping file between the barcodes used and its samples.
+If you are going to perform demultiplexing of your libraries, it is very important to supply your mapping file between the barcodes used and its samples.
 
 This file is in compliance with Qiime's mapping file, and therefore needs the following [format](http://qiime.org/documentation/file_formats.html#mapping-file-overview).
 
@@ -96,6 +96,7 @@ Following some of the most important details about the mapping file:
 * Must be unique.
 * All the barcodes need to have the same length
 * Only A, C, T, G allowed
+Please find a valid mapping file in the test repository: [barcode mapping file example](https://github.com/AlejandroAb/CASCABEL-Test/blob/master/rawdata/sampleList_mergedBarcodes_summer.txt)
 
 ### 2.3. The configuration file (config.yaml)
 
