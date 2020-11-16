@@ -10,16 +10,16 @@ CASCABEL can be customized to work on different marker genes, use different refe
 
 ### 2.1. Input files
 
-Cascabel is designed to run with paired-end data and thus, forward and reverse reads must be supplied. Cascabel can also perform library demultiplexing, in that case, a [mapping file between](wiki#22-mapping-file-barcode-data) samples and barcodes must be provided. 
+Cascabel is designed to run with either single-end and paired-end data; for the later case, forward and reverse reads must be supplied. Cascabel can also perform library demultiplexing, in that case, a [mapping file between](wiki#22-mapping-file-barcode-data) samples and barcodes must be provided. 
 
 These input files can be supplied directly into the [configuration file](../wiki#23-the-configuration-file-configyaml) for one single library, or you can specify one or more libraries into a text file, tab-separated with the following columns:
 
 * Library: Name of the library (this, has to match with the values entered in the [LIBRARY variable](wiki#231-general-parameters-section)).                          
 * Forward reads: Full path to the forward reads.           
-* Reverse reads: Full path to the reverse reads. 
+* Reverse reads: Full path to the reverse reads (only for paired-end data; omit this column for single-end).
 * metadata: Full path to the barcode mapping file with the information for demultiplexing the samples (only if needed). For details, see section [2.2](../wiki#22-mapping-file-barcode-data).
 
-If you want to avoid the creation of this file a third solution is also available by creating the directory structure and linking the raw data as it is expected for running the pipeline. For this, you can execute the init_sample.sh script by yourself. The script needs 5 arguments, in the exact same order as follows:
+For multiple libraries, if you want to avoid the creation of this file a third solution is also available by creating the directory structure and linking the raw data as it is expected for running the pipeline. For this, you can execute the `init_sample.sh` or `init_sample_SE.sh` scripts for paired-end data or single end-data respectively. The `init_sample.sh` script needs 5 arguments, in the exact same order as follows:
 
 + The name of the project
 + The name of the library
@@ -30,6 +30,8 @@ If you want to avoid the creation of this file a third solution is also availabl
 Example:
 
 `$ Scripts/init_sample.sh Project_Name Library_name /full/path/to/barcode/file.tsv /full/path/to/raw/fw_reads.fq /full/path/to/raw/rv_reads.fq`
+
+For single-end data, you should omit the last column *full path to reverse raw reads* and use the `init_sample_SE.sh` script. 
 
 This step is executed internally while analyzing a single amplicon sequencing library, however, for multi library analysis, it is needed to do it manually for all the libraries the user wants to run. In order to do so, run the **same script**, with the **same project name** but **different library names** and of course, **different absolute paths** pointing at the proper barcode data file and raw reads.
 
@@ -44,18 +46,22 @@ After running the script, you should have a directory structure similar to the f
     ├── <LIBRARY_NAME_A>
     │   └── rawdata
     │       ├── fw.fastq -> /path/to/raw/data/fw_reads_A.fq
-    │       └── rv.fastq -> /path/ro/raw/data/rv_reads_A.fq
+    │       └── rv.fastq* -> /path/ro/raw/data/rv_reads_A.fq
     └── <LIBRARY_NAME_B>
         └── rawdata
             ├── fw.fastq -> /path/to/raw/data/fw_reads_B.fq
-            └── rv.fastq -> /path/to/raw/data/rv_reads_B.fq
+            └── rv.fastq* -> /path/to/raw/data/rv_reads_B.fq
 ```
-If your data is already demultiplexed, you need to do a similar step, but instead of using the init_sample.sh you need to use the init_sample_dmx.sh script and provide the following fields:
+*The *rv.fastq* file is only created for paired-end data. The name *fw.fastq* is maintained for single-end data. 
+
+If your data is already demultiplexed, you need to do a similar step, but instead of using the `init_sample.sh` you need to use the `init_sample_dmx.sh` script and provide the following fields:
 
 + The name of the project
 + The name of the library
 + Full path to forward raw reads
-+ Full path to reverse raw reads
++ Full path to reverse raw reads*
+
+* For single-end data use `init_sample_dmx_SE.sh` script and omit the last column *full path to reverse raw reads*  
 
 *Please, notice that while filling up the configuration file, the PROJECT parameter has to be the same as the one entered while using this script, as well as for the LIBRARY parameter, all the libraries should be included surrounded by quotes and comma-separated (see the example on the [general parameter section](../wiki#231-general-parameters-section)).*
 
@@ -128,14 +134,18 @@ PROJECT: "PROJECT_NAME"
 # SAMPLES/LIBRARIES you want to include in the analysis.                       #
 # Use the same library names as with the init_sample.sh script.                #
 # Include each library name surrounded by quotes, and comma separated.         #
-# e.g., LIBRARY: ["LIB_1","LIB_2",..."LIB_N"]                                 #
+# i.e LIBRARY:  ["LIB_1","LIB_2",..."LIB_N"]                                   #
+# LIBRARY_LAYOUT: Configuration of the library; all the libraries/samples      #
+#                 must have the same configuration; use:                       #
+#                 "PE" for paired-end reads [Default].                         #
+#                 "SE" for single-end reads.                                   #
 #------------------------------------------------------------------------------#
-
 LIBRARY: ["SAMP_XX"]
+LIBRARY_LAYOUT: "PE"
 ```
 In the case that you want to run the pipeline for multiple library analysis, make sure to make the correct match between the project name and the libraries used with the *init_sample.sh* script and the ones used in the configuration file (view: [section 2.2](../wiki#22-initialize-structure-for-multiple-libraries)).
 
-If you are planning to run CASCABEL for a single library analysis, you can provide the complete path for the raw reads and the barcode metadata file directly on the configuration file (recommended), instead of using the init_sample.sh script:
+If you are planning to run Cascabel for a single library analysis, you can provide the complete path for the raw reads and the barcode metadata file directly on the configuration file (recommended), instead of using the init_sample.sh script:
 
 ```yaml
 #------------------------------------------------------------------------------#
@@ -148,7 +158,7 @@ If you are planning to run CASCABEL for a single library analysis, you can provi
 s 
 # If you are planning to run the pipeline for one single library, you can      #
 # supply all the necessary input files directly into this section and avoid    #
-# running the previous mentioned script.                                       #
+# running the previously mentioned script.                                       #
 # Here you have to enter the FULL PATH for both: the raw reads and the metadata# 
 # file (barcode mapping file). The metadata file is only needed if you want to #
 # perform demultiplexing.                                                      #
@@ -156,14 +166,19 @@ s
 # - rw_reads:  Full path to the raw reads in reverse direction (R2)            #
 # - metadata:  Full path to the metadata file with barcodes for each sample    #
 #              to perform library demultiplexing                               #
+# ** Please supply only one of the following:                                  #
+#     - fw_reads, rv_reads and metadata                                        #
+#     - input_files                                                            #
+#     - or use init_sample.sh script directly                                  #
 #------------------------------------------------------------------------------#
 fw_reads: ""
 rv_reads: ""
 metadata: ""
-
+#OR
+input_files: ""
 ```
 
-Or you can also pass those arguments with the *--config* option within the command line. e.g.:
+You can also pass those arguments with the *--config* option within the command line. e.g.:
 
 `snakemake --configfile config.yaml --config RUN="MyRUN" fw_reads="/path/to/raw/data/fw_reads.fq" RV_reads="/path/to/raw/data/rv_reads.fq" metadata="/path/to/barcode/file.tsv"`
 
@@ -428,32 +443,42 @@ This option is very useful when it is needed to fine-tune some arguments on the 
 
 Sometimes, universal primers like the forward 15F (GTGCCAGCMGCCGCGGTAA) and the reverse primer 926R (CCGYCAATTYMTTTRAGTTT) can potentially amplify both: bacterial 16S ribosomal RNA and eukaryotic 18S ribosomal RNA, having this last one a fragment size typically around 575–595 bp, thus, in an Illumina run 2x250, forward and reverse reads won't overlap, therefore these reads are generally discarded. 
 
-CASCABEL allows an option to merge unpaired data and continue with downstream analysis using such reads, instead of working with the peared dataa   
+CASCABEL allows an option to merge unpaired data and continue with downstream analysis using such reads, instead of working with the paired reads.  
+ 
 ```yaml
 #------------------------------------------------------------------------------#
 #                             UNPAIRED FLOW                                    #
 #------------------------------------------------------------------------------#
 # A regular workflow for marker gene analysis using paired-end data,           #
-# comprehends the assembly of forward and reverse reads, prior to continuing   #
-# with downstream analysis, behavior, that is implemented within this pipeline.# 
-# However, primers can potentially amplify fragments larger than the expected  #
-# ones, therefore, there is no overlap between FR and RV reads, thus discarding# 
-# all those "un-paired" reads during the assembly. For this scenario, Cascabel #
-# implements an alternative flow, where instead of continue downstream analyses#
-# with assembled reads, un-assembled reads are concatenated together with a    #
-# degenerated base 'N' between the FW reads and the reverse complemented RV    #
-# reads (which does not significantly influence k-mer based classification     #
-# such as RDP).                                                                #
+# comprehends the merging of forward and reverse reads, prior to continuing    #
+# with downstream analysis implemented within this pipeline.                   #
+# However, primers can intentially amplify fragments which are so large that   #
+# forward and reverse reads do not overlap. A regular analysis would discard   #
+# all those "unpaired" reads during the FW and RV read assembly. For this      #
+# scenario, Cascabel implements an alternative flow, where instead of          #
+# continuing with assembled reads, un-assembled reads are concatenated together#
+# with a degenerated base 'N' between the FW read and the reverse complemented #
+# RV read (which does not significantly influence k-mer based classification   #
+# methods such as RDP).                                                        #                                                                             
 #                                                                              #
-# UNPAIRED_DATA_PIPELINE:    If you want to run this special WF set this flag  #
-#                            to "T" [default: "F"]                             #
-# CHAR_TO_PAIR:              Char or charcters to merge FW nad RV read.        #
-#                            [default: "N"]                                    #
-# QUALITY_CHAR:              Within this pipeline, assembled reads are still   #
-#                            represented in fastq files, therefore it is need  #
-#                            to supply the quality character, to merge the     #
-#                            reads.                                            #   
+# - UNPAIRED_DATA_PIPELINE    "T" or "F". True to work with the "un-assembled" #
+#                             reads. If ANALYSIS_TYPE = "ASV" this option use  #
+#                             the "justConcatenate" option from the            #
+#                             mergePairs() function from the dada2 package.    #
+# - CHAR_TO_PAIR              In-silico base used to pair both fragments.      #
+#                             Valid values A|T|G|C|N. You can use more than one#
+#                             base, e.g. "GGGGG" pair with 5 Gs.               #
+#                             This parameter only applies for the OTU-WF. For  #
+#                             the ASV-WF, dada2 merge both reads with 10 Ns.   #
+# - QUALITY_CHAR              The forward and reverse reads are paired         #
+#                             in-silico in a fastq file, thus the quality for  #
+#                             the pairing bases must be provided. If more than #
+#                             one CHAR_TO_PAIR is used, you only need to       #
+#                             specify one and only one QUALITY_CHAR.           #
+#                             This parameter only applies for the OTU-WF. For  #
+#                             the ASV-WF, dada2 merge both reads with 10 Ns.   #
 #------------------------------------------------------------------------------#
+
 UNPAIRED_DATA_PIPELINE: "T"
 CHAR_TO_PAIR: "N"
 QUALITY_CHAR: "#"
