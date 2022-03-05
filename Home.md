@@ -10,9 +10,9 @@ CASCABEL can be customized to work on different marker genes, use different refe
 
 ### 2.1. Input files
 
-Cascabel is designed to run with either single-end and paired-end data; for the later case, forward and reverse reads must be supplied. Cascabel can also perform library demultiplexing, in that case, a [mapping file between](wiki#22-mapping-file-barcode-data) samples and barcodes must be provided. 
+Cascabel is designed to run with either single-end or paired-end data; for the latter, forward and reverse reads must be supplied. Cascabel can also perform library demultiplexing, for such case, a [mapping file](wiki#22-mapping-file-barcode-data) between samples and barcodes must be provided. 
 
-These input files can be supplied directly into the [configuration file](../wiki#23-the-configuration-file-configyaml) for one single library, or you can specify one or more libraries into a text file, tab-separated with the following columns:
+For one library, input files can be supplied directly into the [configuration file](../wiki#23-the-configuration-file-configyaml), or you can specify more than one library using a tab-separated file with the following columns:
 
 * Library: Name of the library (this, has to match with the values entered in the [LIBRARY variable](wiki#231-general-parameters-section)).                          
 * Forward reads: Full path to the forward reads.           
@@ -58,8 +58,8 @@ If your data is already demultiplexed, you need to do a similar step, but instea
 
 + The name of the project
 + The name of the library
-+ Full path to forward raw reads
-+ Full path to reverse raw reads*
++ Full path to forward reads
++ Full path to reverse reads*
 
 * For single-end data use `init_sample_dmx_SE.sh` script and omit the last column *full path to reverse raw reads*  
 
@@ -67,13 +67,11 @@ If your data is already demultiplexed, you need to do a similar step, but instea
 
 ### 2.2. Mapping file (barcode data)
 
-If you are going to perform demultiplexing of your libraries, it is very important to supply your mapping file between the barcodes used and its samples.
+If you are going to perform demultiplexing of your libraries, it is very important to supply a mapping file with the information between the barcodes and their samples. The mapping file is in compliance with Qiime's mapping file, and therefore needs the following [format](http://qiime.org/documentation/file_formats.html#mapping-file-overview).
 
-This file is in compliance with Qiime's mapping file, and therefore needs the following [format](http://qiime.org/documentation/file_formats.html#mapping-file-overview).
+The mapping file is validated during the pipeline execution. To see the complete validation criteria, please refer to the following [link](http://qiime.org/scripts/validate_mapping_file.html).
 
-This mapping file is validated during the pipeline execution. To see what validation criteria are taken into account, please check the following [link](http://qiime.org/scripts/validate_mapping_file.html).
-
-Following some of the most important details about the mapping file:
+These are some of the most important details about the mapping file:
 
 **General**
 * Tab-delimited file
@@ -81,7 +79,7 @@ Following some of the most important details about the mapping file:
 * avoid empty fields
 
 **Header**
-* Names of first 3 columns must be:
+* Name of first 3 columns must be:
  ```#SampleID BarcodeSequence LinkerPrimerSequence```
 * No spaces
 * Starts with **#**
@@ -93,20 +91,30 @@ Following some of the most important details about the mapping file:
 **Fields**
 
 * **#SampleID** will be the name of the sample in downstream analysis.
-* Must be unique
-* only alphanumeric and period (.) characters are allowed
-* don’t start with # (unless you want to comment such line)
+  * Must be unique
+  * only alphanumeric and period (.) characters are allowed
+  * don’t start with # (unless you want to comment such line)
 
 * **BarcodeSequence** sequence to link a read with its sample
-* For paired end reads, is the concatenation of forward barcode and the reverse complement of the reverse barcode (in case of dual labeled barcoding).
-* Must be unique.
-* All the barcodes need to have the same length
-* Only A, C, T, G allowed
+  * For paired-end reads, is the concatenation of forward barcode and the reverse complement of the reverse barcode (in case of dual labeled barcoding).
+  * Must be unique.
+  * All the barcodes need to have the same length
+  * Only A, C, T, G allowed
 Please find a valid mapping file in the test repository: [barcode mapping file example](https://github.com/AlejandroAb/CASCABEL-Test/blob/master/rawdata/sampleList_mergedBarcodes_summer.txt)
+
+* **LinkerPrimerSequence** forward primer used to amplify the sample.
+  * Only IUPAC characters allowed
+
+* **ReversePrimer** reverse primer used to amplify the sequence.
+  * Only IUPAC characters allowed
+
+* **ReversePrimerRevCom** reverse complement of the reverse primer.  
+  * Only IUPAC characters allowed
+
 
 ### 2.3. The configuration file (config.yaml)
 
-Once that you have all your files in place and directory structure (only for multiple libraries), you need to edit the configuration file [config.yaml](../blob/master/config.yaml). This configuration is one of the most important steps since it encapsulates the workflow behavior and all the parameters to be applied to each rule.
+Once you have all your files in place and directory structure (only for multiple libraries), you need to edit the configuration file [config.yaml](../blob/master/config.yaml). This configuration is one of the most important steps since it encapsulates the workflow behavior and all the parameters to be applied to each rule.
 
 The configuration file is written in [YAML language](http://yaml.org/). YAML™ is a human-friendly, cross-language, Unicode based data serialization language designed around the common native data types of agile programming languages.
 
