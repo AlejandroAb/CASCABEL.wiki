@@ -107,9 +107,13 @@ Please find a valid mapping file in the test repository: [barcode mapping file e
 
 * **ReversePrimer** reverse primer used to amplify the sequence.
   * Only IUPAC characters allowed
+  * Used for removing primers from the samples
+  * More info
 
 * **ReversePrimerRevCom** reverse complement of the reverse primer.  
   * Only IUPAC characters allowed
+  * Used for removing primers from the samples
+ 
 
 
 ### 2.3. The configuration file (config.yaml)
@@ -118,7 +122,7 @@ Once you have all your files in place and directory structure (only for multiple
 
 The configuration file is written in [YAML language](http://yaml.org/). YAML™ is a human-friendly, cross-language, Unicode based data serialization language designed around the common native data types of agile programming languages.
 
-In this file, you only need to overwrite settings according to your needs, most values are already pre-configured. It is very important to keep the indentation of the file (don’t change the tabs and spaces), as well as the name of the parameters. But you can change the values of the parameters to deviate from the default settings. Any text after a hash tag is considered a comment and will be ignored by snakemake. 
+In this file, you only need to overwrite settings according to your needs, most values are already pre-configured. It is very important to keep the indentation of the file (don’t change the tabs and spaces), as well as the name of the parameters. But you can change the values of the parameters to deviate from the default settings. Any text after a hashtag is considered a comment and will be ignored by snakemake. 
 
 #### 2.3.1. General parameters section
 
@@ -311,7 +315,32 @@ pear:
   prcpear: 90
 ```
 
-#### 2.3.5. Assign taxonomy
+#### 2.3.5. Removing primers
+
+Cascabel is capable of removing primers at two different points. For the OTU workflow, it will remove primers after demultiplexing samples and merging pairs, so it is important to notice, that at this stage of the workflow the reverse primer is reverse complemented on the merged reads (paired-end input). The user can configure this step according to the following options:
+
+```yaml
+cutAdapters: "F"
+cutadapt:
+  command: "cutadapt"
+  adapters: ""
+  extra_params: "--match-read-wildcards  -O 19"
+```
+Cascabel relies on Cutadapt for this end, and the option **cutAdapters** will tell Cascabel where to find the primer information as follow:
+
+  * *"F"* Do not remove primers [default]. 
+  * *"CFG"* Remove adapters using values from the configuration file#
+  * *"METADATA"* Adapters are taken from the metadata/mapping file.
+
+For the later option, if primers are taken from the mapping file, Cascabel will search for the columns LinkerPrimerSequence and ReversePrimer or ReversePrimerRevCom. As already explained, for a paired-end input, the reads are already merged, so Cascabel will reverse complement the data from the *ReversePrimer* unless the reverse complement of the reverse primer is supplied by the user using the column *ReversePrimerRevCom*.
+
+If the primers are supplied via the configuration file (option *CFG*), user can suppli any valid primer combination as for cutadapt. i.e "-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC" or indicate more than one set of primers and also add additional options like the following: "-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC -g GCTTGTCTCAAAGATTAAGCC...CCTGCTGCCTTCCTTRGA;optional".
+
+The **extra_params** option can hold any valid argument used within Cutadapt, so always refer to the Cutadapt manual to see which options feet better your needs. For instance, if your primers use IUPAC wildcards, do not forget to include the option --match-read-wildcards 
+
+  -O 19 
+
+#### 2.3.6. Assign taxonomy
 
 
 CASCABEL supports multiple taxonomy assignation methods or tools: 
