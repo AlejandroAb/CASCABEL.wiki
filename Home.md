@@ -108,13 +108,12 @@ Please find a valid mapping file in the test repository: [barcode mapping file e
 * **ReversePrimer** reverse primer used to amplify the sequence.
   * Only IUPAC characters allowed
   * Used for removing primers from the samples
-  * More info
 
-* **ReversePrimerRevCom** reverse complement of the reverse primer.  
+* **ReversePrimerRevCom*** reverse complement of the reverse primer.  
   * Only IUPAC characters allowed
   * Used for removing primers from the samples
- 
 
+*For primer removal it is only needed one of the columns: ReversePrimer or ReversePrimerRevCom   
 
 ### 2.3. The configuration file (config.yaml)
 
