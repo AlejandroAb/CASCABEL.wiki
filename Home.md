@@ -316,7 +316,9 @@ pear:
 
 #### 2.3.5. Removing primers
 
-Cascabel is capable of removing primers at two different points. For the OTU workflow, it will remove primers after demultiplexing samples and merging pairs, so it is important to notice, that at this stage of the workflow the reverse primer is reverse complemented on the merged reads (paired-end input). The user can configure this step according to the following options:
+Cascabel is capable of removing primers at two different stages of the workflow. 
+
+* *OTU workflow* it will remove primers after samples are demultiplexed and reads were assembled, so it is important to notice that at this stage of the workflow, the reverse primer is reverse complemented in the assembled reads (paired-end input). The user can configure this step according to the following options:
 
 ```yaml
 cutAdapters: "F"
@@ -325,19 +327,19 @@ cutadapt:
   adapters: ""
   extra_params: "--match-read-wildcards  -O 19"
 ```
-Cascabel relies on Cutadapt for this end, and the option **cutAdapters** will tell Cascabel where to find the primer information as follow:
+Cascabel will execute Cutadapt for this end, and the option **cutAdapters** will tell Cascabel whether or not to remove the primers and where to find the primer information:
 
   * *"F"* Do not remove primers [default]. 
-  * *"CFG"* Remove adapters using values from the configuration file#
-  * *"METADATA"* Adapters are taken from the metadata/mapping file.
+  * *"CFG"* Remove primers using values from the configuration file#
+  * *"METADATA"* Primers are taken from the metadata/mapping file.
 
-For the later option, if primers are taken from the mapping file, Cascabel will search for the columns LinkerPrimerSequence and ReversePrimer or ReversePrimerRevCom. As already explained, for a paired-end input, the reads are already merged, so Cascabel will reverse complement the data from the *ReversePrimer* unless the reverse complement of the reverse primer is supplied by the user using the column *ReversePrimerRevCom*.
+For the last option, if primers are taken from the mapping file, Cascabel will search for the columns *LinkerPrimerSequence* and *ReversePrimer* or *ReversePrimerRevCom*. For a paired-end input, at this stage the reads are already merged, so Cascabel will reverse complement the sequences from the *ReversePrimer* unless the reverse complement of the reverse primer is supplied using the column **ReversePrimerRevCom**.
 
-If the primers are supplied via the configuration file (option *CFG*), user can suppli any valid primer combination as for cutadapt. i.e "-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC" or indicate more than one set of primers and also add additional options like the following: "-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC -g GCTTGTCTCAAAGATTAAGCC...CCTGCTGCCTTCCTTRGA;optional".
+If the primers are supplied via the configuration file (option *CFG*), the user can use any valid primer combination as for cutadapt. e.g. `"-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC"` or indicate more than one set of primers and any other additional options like the following: `"-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC -g GCTTGTCTCAAAGATTAAGCC...CCTGCTGCCTTCCTTRGA;optional"`.
 
-The **extra_params** option can hold any valid argument used within Cutadapt, so always refer to the Cutadapt manual to see which options feet better your needs. For instance, if your primers use IUPAC wildcards, do not forget to include the option --match-read-wildcards 
+The **extra_params** option can hold any valid argument used within Cutadapt, so always refer to the Cutadapt manual to see which options fit better your needs. By default, Cascabel suggests two options: *"--discard-untrimmed"* for removing sequences without primers (as these can be sequencing artifacts) and *"--match-read-wildcards"* for allowing the usage of IUPAC wildcards within the linker primer sequences.   
 
-  -O 19 
+* *Creating fastq files per sample*. Single sample fastq files are   
 
 #### 2.3.6. Assign taxonomy
 
