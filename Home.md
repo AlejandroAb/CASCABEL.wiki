@@ -318,29 +318,47 @@ pear:
 
 Cascabel is capable of removing primers at two different stages of the workflow. 
 
-* *OTU workflow* it will remove primers after samples are demultiplexed and reads were assembled, so it is important to notice that at this stage of the workflow, the reverse primer is reverse complemented in the assembled reads (paired-end input). The user can configure this step according to the following options:
+* *OTU workflow*. Cascabel removes primers after demultiplexing and assembling samples, so it is important to notice that at this stage of the workflow, the reverse primer is reverse complemented in the assembled reads (paired-end input). The user can configure this step according to the following options:
 
 ```yaml
 cutAdapters: "F"
 cutadapt:
   command: "cutadapt"
   adapters: ""
-  extra_params: "--match-read-wildcards  -O 19"
+  extra_params: "--discard-untrimmed --match-read-wildcards"
 ```
-Cascabel will execute Cutadapt for this end, and the option **cutAdapters** will tell Cascabel whether or not to remove the primers and where to find the primer information:
+For this end, Cascabel use *Cutadapt* and the option **cutAdapters** will tell Cascabel whether or not to remove the primers and where to find the primer information:
 
   * *"F"* Do not remove primers [default]. 
   * *"CFG"* Remove primers using values from the configuration file#
   * *"METADATA"* Primers are taken from the metadata/mapping file.
 
-For the last option, if primers are taken from the mapping file, Cascabel will search for the columns *LinkerPrimerSequence* and *ReversePrimer* or *ReversePrimerRevCom*. For a paired-end input, at this stage the reads are already merged, so Cascabel will reverse complement the sequences from the *ReversePrimer* unless the reverse complement of the reverse primer is supplied using the column **ReversePrimerRevCom**.
+For the last option, if primers are taken from the mapping file, Cascabel will look for the columns *LinkerPrimerSequence* and *ReversePrimer* or *ReversePrimerRevCom*. For a paired-end input, at this stage the reads are already assembled, so Cascabel will reverse complement the sequences from the *ReversePrimer* unless the reverse complement of the reverse primer is supplied using the column **ReversePrimerRevCom**.
 
-If the primers are supplied via the configuration file (option *CFG*), the user can use any valid primer combination as for cutadapt. e.g. `"-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC"` or indicate more than one set of primers and any other additional options like the following: `"-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC -g GCTTGTCTCAAAGATTAAGCC...CCTGCTGCCTTCCTTRGA;optional"`.
+If the primers are supplied via the configuration file (option *CFG*), the **adapters** variable can be used to enter any valid primer combination as with cutadapt. e.g. `"-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC"` or indicate more than one set of primers and any other additional options like the following: `"-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC -g GCTTGTCTCAAAGATTAAGCC...CCTGCTGCCTTCCTTRGA;optional"`.
 
 The **extra_params** option can hold any valid argument used within Cutadapt, so always refer to the Cutadapt manual to see which options fit better your needs. By default, Cascabel suggests two options: *"--discard-untrimmed"* for removing sequences without primers (as these can be sequencing artifacts) and *"--match-read-wildcards"* for allowing the usage of IUPAC wildcards within the linker primer sequences.   
 
-* *Creating fastq files per sample*. Single sample fastq files are   
+* *Creating fastq files per sample*. Cascabel cretes fastq files per sample according to the library demultiplexing results. These files can be useful for uploading them as raw data to public repositories and further, they are the necessary input for starting the ASV workflow. In both cases, it is important to have the sequences free of any primer, and therefore, Cascabel can use *Cutadapt* to trim the primers. In this case, the options can be supplied with the following parameters:
+     
+```yaml
+demultiplexing:
+  ...
+  primers:
+    remove: "F"
+    fw_primer: ""
+    rv_primer: ""
+    min_overlap: "5"
+    extra_params: "--discard-untrimmed --match-read-wildcards"
+```
+In a similar way as the above, the *remove* argument can handle the following values:
 
+  * *"F"* Do not remove primers [default]. 
+  * *"CFG"* Remove primers using values from the configuration file#
+  * *"METADATA"* Primers are taken from the metadata/mapping file.
+
+The *fw_primer* and *rv_primer* variables can be used to supply forward and reverse primers if CGF option is used. For the "METADATA" option, the behavior is the same as above.
+ 
 #### 2.3.6. Assign taxonomy
 
 
