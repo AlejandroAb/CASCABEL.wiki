@@ -339,7 +339,7 @@ If the primers are supplied via the configuration file (option *CFG*), the **ada
 
 The **extra_params** option can hold any valid argument used within Cutadapt, so always refer to the Cutadapt manual to see which options fit better your needs. By default, Cascabel suggests two options: *"--discard-untrimmed"* for removing sequences without primers (as these can be sequencing artifacts) and *"--match-read-wildcards"* for allowing the usage of IUPAC wildcards within the linker primer sequences.   
 
-* *Creating fastq files per sample*. Cascabel cretes fastq files per sample according to the library demultiplexing results. These files can be useful for uploading them as raw data to public repositories and further, they are the necessary input for starting the ASV workflow. In both cases, it is important to have the sequences free of any primer, and therefore, Cascabel can use *Cutadapt* to trim the primers. In this case, the options can be supplied with the following parameters:
+* *Creating fastq files per sample*. Cascabel creates fastq files per sample according to the library demultiplexing results. These files can be useful for uploading them as raw data to public repositories and further, they are the necessary input for starting the ASV workflow. In both cases, it is important to have the sequences free of any primer, and therefore, Cascabel can use *Cutadapt* to trim the primers. In this case, the options can be supplied with the following parameters:
      
 ```yaml
 demultiplexing:
