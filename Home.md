@@ -314,52 +314,72 @@ pear:
   prcpear: 90
 ```
 
-#### 2.3.5. Removing primers
+#### 2.3.5. Demultiplexing
 
-Cascabel is capable of removing primers at two different stages of the workflow. 
+Cascabel can perform the library demultiplexing by supplying the following information:
+
+```yaml
+demultiplexing:
+  demultiplex: "T"
+  create_fastq_files: "T"
+  remove_bc: 12
+  order_by_strand: "T"
+  add_unpair: "T"
+  dmx_params: "--remove-header"
+  bc_mismatch: 0
+  bcc_params: ""
+  create_tag_pairs_heatmap: "T"
+
+```
+* *demultiplex*. Set this flag to true ("T") in case you want to demultiplex your data.
+* *create_fastq_files*. If true ("T"), individual fastq files per sample will be created
+* *remove_bc*. Truncate first _N_ bases corresponding to the barcode sequence.
+* *add_unpair*. If true ("T"), non-overlapping reads are included in the individual generated fastq files.  
+* *bc_mismatch*. Cascabel can tolerate error correction for barcode assignation. For a 12bp barcode we advice a maximum 2 bases for error correction. Distance between barcodes and template is computed with an internal implementation of the Levenshtein distance algorithm, same that is available outside the pipeline with the following command: 
+
+```shell
+java -jar BarcodeCorrector.jar distance SEQ1 SEQ2
+````
+
+* *create_tag_pairs_heatmap*. It will create a heatmap and a matrix with all the fw and reverse combinations found in the demultiplexed library. Useful to identify tag jumps on Illumina libraries [index-hopping](https://emea.illumina.com/techniques/sequencing/ngs-library-prep/multiplexing/index-hopping.html). 
+
+
+#### 2.3.6. Removing primers
+
+Cascabel is capable of removing primers at different stages of the workflow. 
 
 * *OTU workflow*. Cascabel removes primers after demultiplexing and assembling samples, so it is important to notice that at this stage of the workflow, the reverse primer is reverse complemented in the assembled reads (paired-end input). The user can configure this step according to the following options:
 
 ```yaml
-cutAdapters: "F"
-cutadapt:
-  command: "cutadapt"
-  adapters: ""
-  extra_params: "--discard-untrimmed --match-read-wildcards"
+primers:
+  remove: "F"
+  fw_primer: ""
+  rv_primer: ""
+  min_overlap: "5"
+  min_length: "100"
+  min_prc: 50
+  threads: 10
+  extra_params: "--discard-untrimmed --match-read-wildcards "
+
 ```
-For this end, Cascabel use *Cutadapt* and the option **cutAdapters** will tell Cascabel whether or not to remove the primers and where to find the primer information:
+For this end, Cascabel use *Cutadapt* and the option **remove** will tell Cascabel whether or not to remove the primers and where to find the primer information:
 
   * *"F"* Do not remove primers [default]. 
-  * *"CFG"* Remove primers using values from the configuration file#
+  * *"CFG"* Remove primers using values from the configuration file.  
   * *"METADATA"* Primers are taken from the metadata/mapping file.
 
-For the last option, if primers are taken from the mapping file, Cascabel will look for the columns *LinkerPrimerSequence* and *ReversePrimer* or *ReversePrimerRevCom*. For a paired-end input, at this stage the reads are already assembled, so Cascabel will reverse complement the sequences from the *ReversePrimer* unless the reverse complement of the reverse primer is supplied using the column **ReversePrimerRevCom**.
+For the last option (_METADATA_), primers are taken from the mapping file. Cascabel will look for the columns *LinkerPrimerSequence* and *ReversePrimer* or *ReversePrimerRevCom*. For a paired-end input, at this stage the reads are already assembled, so Cascabel will reverse complement the sequences from the *ReversePrimer* unless the reverse complement of the reverse primer is supplied using the column **ReversePrimerRevCom**.
 
-If the primers are supplied via the configuration file (option *CFG*), the **adapters** variable can be used to enter any valid primer combination as with cutadapt. e.g. `"-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC"` or indicate more than one set of primers and any other additional options like the following: `"-a GTGYCAGCMGCCGCGGTAA...ATTAGAWACCCVNGTAGTCC -g GCTTGTCTCAAAGATTAAGCC...CCTGCTGCCTTCCTTRGA;optional"`.
+If the primers are supplied via the configuration file (option *CFG*), values for *fw_primer* and *rv_primer* variables must be supplied for a paired-end workflow and only *fw_primer* for a single-end workflow. Both primers should be in 5'-> 3' orientation. 
+
+The *min_prc* is used to verify that the minimum number of reads with primers is above a user-defined threshold (50% by default). If the number of reads is below this threshold, an interactive option would be triggered.   
 
 The **extra_params** option can hold any valid argument used within Cutadapt, so always refer to the Cutadapt manual to see which options fit better your needs. By default, Cascabel suggests two options: *"--discard-untrimmed"* for removing sequences without primers (as these can be sequencing artifacts) and *"--match-read-wildcards"* for allowing the usage of IUPAC wildcards within the linker primer sequences.   
 
-* *Creating fastq files per sample*. Cascabel creates fastq files per sample according to the library demultiplexing results. These files can be useful for uploading them as raw data to public repositories and further, they are the necessary input for starting the ASV workflow. In both cases, it is important to have the sequences free of any primer, and therefore, Cascabel can use *Cutadapt* to trim the primers. In this case, the options can be supplied with the following parameters:
-     
-```yaml
-demultiplexing:
-  ...
-  primers:
-    remove: "F"
-    fw_primer: ""
-    rv_primer: ""
-    min_overlap: "5"
-    extra_params: "--discard-untrimmed --match-read-wildcards"
-```
-In a similar way as the above, the *remove* argument can handle the following values:
+* *ASV workflow*. In the case of an ASV workflow, the same options for primer removal should be used. The main difference with the _OTU workflow_ is that primers on the ASV workflow, are removed from individual sample fastq files, while for the OTU workflow, primers are removed from assembled reads, as explained above. 
 
-  * *"F"* Do not remove primers [default]. 
-  * *"CFG"* Remove primers using values from the configuration file#
-  * *"METADATA"* Primers are taken from the metadata/mapping file.
-
-The *fw_primer* and *rv_primer* variables can be used to supply forward and reverse primers if CGF option is used. For the "METADATA" option, the behavior is the same as above.
  
-#### 2.3.6. Assign taxonomy
+#### 2.3.7. Assign taxonomy
 
 
 CASCABEL supports multiple taxonomy assignation methods or tools: 
@@ -421,6 +441,13 @@ to:
 A00036.1        k__Bacteria; p__Firmicutes; c__Bacilli; o__Bacillales; f__Bacillaceae; g__Bacillus; s__Bacillus subtilis
 A04646.1        k__Bacteria; p__Actinobacteria; c__Actinobacteria; o__Corynebacteriales; f__Corynebacteriaceae; g__Corynebacterium; s__Corynebacterium diphtheriae 
 ````
+#### 2.3.8. Temporary files
+
+By default CASCABEL will remove most of the generated intermediate files. Set this flag to true ("T") in order to keep all the intermediate files. Default: "F" remove the files!                                             
+
+```yaml
+KEEP_TMP: "F"
+```
 
 ## 3. Running CASCABEL
 Once that the configuration file has been filled according to your needs, you are ready to run the pipeline. To do this, you should be located in the “CASCABEL” directory and then use the following command:
